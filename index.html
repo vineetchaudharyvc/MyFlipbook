@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>INTERACT Flipbook</title>
+    <style>
+        body { margin: 0; }
+        #viewerContainer { width: 100%; height: 100vh; overflow: auto; }
+    </style>
+</head>
+<body>
+    <div id="viewerContainer">
+        <iframe id="pdfViewer" style="width:100%; height:100%;" frameborder="0"></iframe>
+    </div>
+
+    <script src="pdfjs/build/pdf.js"></script>
+    <script>
+        // PDF.js configuration
+        const url = 'INTERACT.pdf'; // relative path to your PDF
+        const pdfjsLib = window['pdfjs-dist/build/pdf'];
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs/build/pdf.worker.js';
+
+        // Load PDF
+        const loadingTask = pdfjsLib.getDocument(url);
+        loadingTask.promise.then(function(pdf) {
+            // PDF loaded successfully, show first page
+            pdf.getPage(1).then(function(page) {
+                const scale = 1.5;
+                const viewport = page.getViewport({ scale: scale });
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                document.getElementById('pdfViewer').contentDocument.body.appendChild(canvas);
+                const renderContext = {
+                    canvasContext: context,
+                    viewport: viewport
+                };
+                page.render(renderContext);
+            });
+        }, function (reason) {
+            console.error('Error loading PDF:', reason);
+        });
+    </script>
+</body>
+</html>
